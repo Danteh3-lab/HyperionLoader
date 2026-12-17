@@ -1,0 +1,634 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="WMPClone.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wmpclone="clr-namespace:WMPClone;assembly=VikingBypass"
+        Title="Hyperion" Height="640" Width="898"
+        MinHeight="640" MinWidth="898" MaxHeight="640" MaxWidth="898"
+        WindowStartupLocation="CenterScreen" Icon="icon.ico"
+        FontFamily="Segoe UI" Background="#0C0C0C" WindowStyle="None" BorderThickness="0"
+        MouseMove="Window_MouseMove" MouseLeftButtonDown="Window_MouseLeftButtonDown">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" NonClientFrameEdges="None" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+
+  <FrameworkElement.Resources>
+    <ResourceDictionary>
+      <!-- palette: cool neutral ramp, red accent (recovered spec, rebranded) -->
+      <SolidColorBrush x:Key="Surface"   Color="#0C0C0C" />
+      <SolidColorBrush x:Key="Card"       Color="#FF151515" />
+      <SolidColorBrush x:Key="FillDarker" Color="#202020" />
+      <SolidColorBrush x:Key="FillDark"   Color="#373737" />
+      <SolidColorBrush x:Key="TextPrimary"   Color="#EAEAEA" />
+      <SolidColorBrush x:Key="TextSecondary" Color="#6E7180" />
+      <SolidColorBrush x:Key="TextSecondaryHi" Color="#828596" />
+      <SolidColorBrush x:Key="Accent"       Color="#F23645" />
+      <SolidColorBrush x:Key="AccentHover"  Color="#FF5A64" />
+      <SolidColorBrush x:Key="AccentPressed" Color="#D01F2C" />
+      <SolidColorBrush x:Key="AccentSoft"   Color="#26F23645" />
+      <SolidColorBrush x:Key="Violet"       Color="#A78BFA" />
+      <RadialGradientBrush x:Key="NavActiveFill" GradientOrigin="0.15,0.5" Center="0.15,0.5" RadiusX="1.0" RadiusY="1.3">
+        <GradientStop Color="#2E0F13" Offset="0" />
+        <GradientStop Color="#17090B" Offset="1" />
+      </RadialGradientBrush>
+      <SolidColorBrush x:Key="HairlineFaint" Color="#05FFFFFF" />
+      <SolidColorBrush x:Key="Hairline"      Color="#0AFFFFFF" />
+      <SolidColorBrush x:Key="Overlay"       Color="#08FFFFFF" />
+      <SolidColorBrush x:Key="Negative"  Color="#E5484D" />
+      <SolidColorBrush x:Key="Success"   Color="#4FB477" />
+
+      <!-- window control glyphs -->
+      <Style x:Key="ChromeBtn" TargetType="{x:Type Button}">
+        <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="bg" Background="{TemplateBinding Background}" CornerRadius="6">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="bg" Property="Background" Value="{StaticResource Overlay}" />
+                  <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="CloseBtn" TargetType="{x:Type Button}" BasedOn="{StaticResource ChromeBtn}">
+        <Style.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter Property="Foreground" Value="{StaticResource Negative}" />
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+
+      <!-- rail nav item: 36h, radius 8, icon+label, animated hover, accent-bar active -->
+      <Style x:Key="NavItem" TargetType="{x:Type RadioButton}">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Margin" Value="16,2" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type RadioButton}">
+              <Border Name="bg" CornerRadius="8">
+                <Border.Background>
+                  <SolidColorBrush x:Name="bgfill" Color="Transparent" />
+                </Border.Background>
+                <Grid>
+                  <Border Name="bar" Width="3" Height="20" HorizontalAlignment="Left" Margin="8,0,0,0" CornerRadius="2" Background="{StaticResource Accent}" Opacity="0" />
+                  <ContentPresenter VerticalAlignment="Center" Margin="16,0,12,0" />
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Trigger.EnterActions>
+                    <BeginStoryboard>
+                      <Storyboard>
+                        <ColorAnimation Storyboard.TargetName="bgfill" Storyboard.TargetProperty="Color" To="#10FFFFFF" Duration="0:0:0.07" />
+                      </Storyboard>
+                    </BeginStoryboard>
+                  </Trigger.EnterActions>
+                  <Trigger.ExitActions>
+                    <BeginStoryboard>
+                      <Storyboard>
+                        <ColorAnimation Storyboard.TargetName="bgfill" Storyboard.TargetProperty="Color" To="#00FFFFFF" Duration="0:0:0.07" />
+                      </Storyboard>
+                    </BeginStoryboard>
+                  </Trigger.ExitActions>
+                  <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="bg" Property="Background" Value="{StaticResource NavActiveFill}" />
+                  <Setter TargetName="bar" Property="Opacity" Value="1" />
+                  <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- primary button: accent fill -->
+      <Style x:Key="PrimaryBtn" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="bg" CornerRadius="8" Background="{StaticResource Accent}" Padding="20,0">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="bg" Property="Background" Value="{StaticResource AccentHover}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="bg" Property="Background" Value="{StaticResource AccentPressed}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="bg" Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- secondary button -->
+      <Style x:Key="SecondaryBtn" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryHi}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type Button}">
+              <Border Name="bg" CornerRadius="8" Background="{StaticResource FillDarker}" Padding="20,0">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="bg" Property="Background" Value="{StaticResource FillDark}" />
+                  <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="bg" Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <Style x:Key="GroupLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="32,0,0,10" />
+      </Style>
+      <Style x:Key="SectionLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+      <Style x:Key="RowLabel" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryHi}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+
+      <!-- SELECT -->
+      <Style x:Key="Select" TargetType="{x:Type ComboBox}">
+        <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="{x:Type ComboBox}">
+              <Grid>
+                <ToggleButton Name="toggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                  <Control.Template>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                      <Border Name="bd" Background="{StaticResource FillDarker}" CornerRadius="8" BorderBrush="{StaticResource Hairline}" BorderThickness="1">
+                        <Path Data="M0,0 L4,4 L8,0" Stroke="{StaticResource TextSecondaryHi}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,14,0" />
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                          <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Control.Template>
+                </ToggleButton>
+                <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding ComboBox.SelectionBoxItem}" ContentTemplate="{TemplateBinding ComboBox.SelectionBoxItemTemplate}" Margin="14,0,34,0" VerticalAlignment="Center" />
+                <Popup IsOpen="{TemplateBinding ComboBox.IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True">
+                  <Border Background="#1A1A1A" CornerRadius="8" BorderBrush="{StaticResource Hairline}" BorderThickness="1" Margin="0,4,0,0" MinWidth="{TemplateBinding FrameworkElement.ActualWidth}">
+                    <ScrollViewer MaxHeight="240">
+                      <ItemsPresenter />
+                    </ScrollViewer>
+                  </Border>
+                </Popup>
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+          <Setter.Value>
+            <Style TargetType="{x:Type ComboBoxItem}">
+              <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+              <Setter Property="FontSize" Value="13" />
+              <Setter Property="Height" Value="34" />
+              <Setter Property="Padding" Value="14,0" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Border Name="bg" Background="Transparent" Padding="{TemplateBinding Control.Padding}">
+                      <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsHighlighted" Value="True">
+                        <Setter TargetName="bg" Property="Background" Value="{StaticResource AccentSoft}" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </FrameworkElement.Resources>
+
+  <Border BorderThickness="1" BorderBrush="#1AFFFFFF" Background="{StaticResource Surface}">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="251" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <!-- ===== RAIL (static) ===== -->
+      <Grid Grid.Column="0">
+        <Image Source="resources/rail_grain.png" Stretch="UniformToFill" Opacity="0.14" IsHitTestVisible="False" />
+        <Border Background="#66000000" />
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <!-- brand mark: 24px top, 16px left -->
+          <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16,24,0,0" VerticalAlignment="Top">
+            <TextBlock Text="hyperion" Foreground="{StaticResource TextPrimary}" FontSize="24" FontWeight="Bold" />
+            <Ellipse Width="6" Height="6" Fill="{StaticResource Accent}" VerticalAlignment="Bottom" Margin="3,0,0,6" />
+          </StackPanel>
+
+          <!-- nav groups -->
+          <StackPanel Grid.Row="1" Margin="0,48,0,0">
+            <TextBlock Text="LOADER" Style="{StaticResource GroupLabel}" />
+            <RadioButton x:Name="NavHome" GroupName="Nav" Style="{StaticResource NavItem}" IsChecked="True">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="22" VerticalAlignment="Center" />
+                <TextBlock Text="Home" VerticalAlignment="Center" Margin="6,0,0,0" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="NavSettings" GroupName="Nav" Style="{StaticResource NavItem}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="22" VerticalAlignment="Center" />
+                <TextBlock Text="Settings" VerticalAlignment="Center" Margin="6,0,0,0" />
+              </StackPanel>
+            </RadioButton>
+
+            <TextBlock Text="GAMES" Style="{StaticResource GroupLabel}" Margin="32,24,0,10" />
+            <RadioButton x:Name="NavGame" GroupName="Nav" Style="{StaticResource NavItem}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="22" VerticalAlignment="Center" />
+                <TextBlock Text="Call of Duty Mobile" VerticalAlignment="Center" Margin="6,0,0,0" />
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+
+          <!-- rail footer -->
+          <StackPanel Grid.Row="2" Margin="32,0,16,24">
+            <Border Height="1" Background="{StaticResource Hairline}" Margin="0,0,0,14" />
+            <TextBlock Text="hyperion loader" Foreground="{StaticResource TextSecondary}" FontSize="11" FontWeight="Medium" />
+            <TextBlock Text="v 1.0" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,2,0,0" Opacity="0.7" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+
+      <!-- ===== CONTENT (scrolls) ===== -->
+      <Grid Grid.Column="1">
+        <Image Source="resources/hyperion_bg.png" Stretch="UniformToFill" Opacity="0.09" IsHitTestVisible="False">
+          <Image.Effect>
+            <BlurEffect Radius="9" />
+          </Image.Effect>
+        </Image>
+
+        <Grid Margin="38,0,20,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <!-- greeting row + window controls -->
+          <Grid Grid.Row="0" Margin="0,22,0,0" Height="34" VerticalAlignment="Top">
+            <TextBlock VerticalAlignment="Center" FontSize="22" FontWeight="SemiBold">
+              <Run Text="Good evening, " Foreground="{StaticResource TextPrimary}" /><Run Text="Operator" Foreground="{StaticResource Accent}" />
+            </TextBlock>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <Button Content="&#xE7F3;" Style="{StaticResource ChromeBtn}" ToolTip="Community" Click="Discord_Click" />
+              <Button Content="&#xE921;" Style="{StaticResource ChromeBtn}" ToolTip="Minimize" Click="Minimize_Click" />
+              <Button Content="&#xE922;" Style="{StaticResource ChromeBtn}" Visibility="Collapsed" Click="Maximize_Click" />
+              <Button Content="&#xE8BB;" Style="{StaticResource CloseBtn}" ToolTip="Close" Click="Close_Click" />
+            </StackPanel>
+          </Grid>
+
+          <!-- screens -->
+          <Grid Grid.Row="1" Margin="0,22,0,22">
+
+            <!-- ===== HOME (STATUS) ===== -->
+            <Grid>
+              <Grid.Style>
+                <Style TargetType="Grid">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsChecked, ElementName=NavHome}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Grid.Style>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+
+              <!-- status strip: compact, changelog-first like the reference -->
+              <Border Grid.Row="0" Background="{StaticResource Card}" CornerRadius="12" Padding="24,0" Height="52" Margin="0,0,0,14">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <Ellipse Width="8" Height="8" Fill="{StaticResource Success}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                  <TextBlock x:Name="TopStatusLabel" Text="READY" Foreground="{StaticResource Success}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Border Width="1" Height="16" Background="{StaticResource Hairline}" Margin="18,0" />
+                  <TextBlock Text="Plan" Foreground="{StaticResource TextSecondary}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock Text="VIP" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Border Width="1" Height="16" Background="{StaticResource Hairline}" Margin="18,0" />
+                  <TextBlock Text="Expires" Foreground="{StaticResource TextSecondary}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock x:Name="ExpiryLabel" Text="Lifetime" Foreground="{StaticResource TextPrimary}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+
+              <!-- activity / changelog -->
+              <Border Grid.Row="1" Background="{StaticResource Card}" CornerRadius="12" Padding="32,20">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+                    <TextBlock Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Text="LATEST CHANGELOG" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+
+                  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                      <!-- row 1 -->
+                      <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="46" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse Grid.Column="0" Width="34" Height="34" Fill="{StaticResource AccentSoft}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="0" Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource Accent}" Width="34" Height="34" TextAlignment="Center" Padding="0,9,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <StackPanel Grid.Column="1" MaxWidth="360" HorizontalAlignment="Left">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Minor Update" Foreground="{StaticResource TextPrimary}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                            <Border CornerRadius="4" BorderThickness="1" BorderBrush="{StaticResource Accent}" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                              <TextBlock Text="LATEST" Foreground="{StaticResource Accent}" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                            <Border CornerRadius="4" BorderThickness="1" BorderBrush="{StaticResource Violet}" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                              <TextBlock Text="CODM" Foreground="{StaticResource Violet}" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                          </StackPanel>
+                          <StackPanel Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                              <TextBlock Text="&#xE930;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <TextBlock Text="Some UI issues have been fixed" Foreground="{StaticResource TextSecondaryHi}" FontSize="13" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                              <TextBlock Text="&#xE930;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <TextBlock Text="Crashes after using certain features resolved" Foreground="{StaticResource TextSecondaryHi}" FontSize="13" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock Text="&#xE930;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <TextBlock Text="Injection stability and launch speed improved" Foreground="{StaticResource TextSecondaryHi}" FontSize="13" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </StackPanel>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="09/30/2026" Foreground="{StaticResource TextSecondary}" FontSize="12" VerticalAlignment="Top" />
+                      </Grid>
+
+                      <Border Height="1" Background="{StaticResource Hairline}" Margin="46,0,0,20" />
+
+                      <!-- row 2 -->
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="46" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Ellipse Grid.Column="0" Width="34" Height="34" Fill="{StaticResource FillDark}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="0" Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource TextSecondaryHi}" Width="34" Height="34" TextAlignment="Center" Padding="0,9,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                        <StackPanel Grid.Column="1" MaxWidth="360" HorizontalAlignment="Left">
+                          <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Minor Update" Foreground="{StaticResource TextPrimary}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
+                            <Border CornerRadius="4" BorderThickness="1" BorderBrush="{StaticResource Violet}" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                              <TextBlock Text="CODM" Foreground="{StaticResource Violet}" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                          </StackPanel>
+                          <StackPanel Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                              <TextBlock Text="&#xE930;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Success}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <TextBlock Text="Crashes when injecting have been fixed" Foreground="{StaticResource TextSecondaryHi}" FontSize="13" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock Text="&#xE930;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Success}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <TextBlock Text="Mouse/keyboard freezing after uninjection resolved" Foreground="{StaticResource TextSecondaryHi}" FontSize="13" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </StackPanel>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="07/22/2026" Foreground="{StaticResource TextSecondary}" FontSize="12" VerticalAlignment="Top" />
+                      </Grid>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <!-- ===== CALL OF DUTY MOBILE (GAME) ===== -->
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsChecked, ElementName=NavGame}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
+
+              <Border Background="{StaticResource Card}" CornerRadius="12" Padding="32,24">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                    <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Text="CALL OF DUTY MOBILE" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" />
+                  </StackPanel>
+
+                  <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="130" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Emulator" Style="{StaticResource RowLabel}" />
+                    <ComboBox x:Name="EmulatorCombo" Grid.Column="1" Style="{StaticResource Select}" SelectionChanged="EmulatorCombo_SelectionChanged">
+                      <ComboBoxItem Content="Gameloop" />
+                      <ComboBoxItem Content="MuMuPlayer 15" />
+                      <ComboBoxItem Content="MuMu 12" />
+                      <ComboBoxItem Content="LDPlayer 14" />
+                    </ComboBox>
+                  </Grid>
+
+                  <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="130" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Server" Style="{StaticResource RowLabel}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                      <Grid Width="18" Height="18" VerticalAlignment="Center" Cursor="Hand" ToolTip="Activision global server" MouseLeftButtonDown="RadioGlobal_Click">
+                        <Ellipse Width="18" Height="18" StrokeThickness="1.4" Stroke="{StaticResource Hairline}" Fill="Transparent" />
+                        <Ellipse x:Name="globalgameversion" Width="9" Height="9" Fill="{StaticResource Accent}" />
+                      </Grid>
+                      <TextBlock Text="Global" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextPrimary}" Margin="9,0,26,0" Cursor="Hand" MouseLeftButtonDown="RadioGlobal_Click" />
+                      <Grid Width="18" Height="18" VerticalAlignment="Center" Cursor="Hand" ToolTip="Garena server" MouseLeftButtonDown="RadioGarena_Click">
+                        <Ellipse Width="18" Height="18" StrokeThickness="1.4" Stroke="{StaticResource Hairline}" Fill="Transparent" />
+                        <Ellipse x:Name="garenagameversion" Width="9" Height="9" Fill="{StaticResource FillDark}" />
+                      </Grid>
+                      <TextBlock Text="Garena" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextPrimary}" Margin="9,0,0,0" Cursor="Hand" MouseLeftButtonDown="RadioGarena_Click" />
+                    </StackPanel>
+                  </Grid>
+
+                  <Border Height="1" Background="{StaticResource Hairline}" Margin="0,0,0,20" />
+
+                  <StackPanel Orientation="Horizontal">
+                    <Button x:Name="startemuImagebutton" Style="{StaticResource PrimaryBtn}" Width="200" Margin="0,0,12,0" Click="startemuImagebutton_Click">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,9,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Start emulator" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button x:Name="startgameImagebutton" Style="{StaticResource SecondaryBtn}" Width="160" Content="Start game" Click="startgameImagebutton_Click" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <!-- ===== SETTINGS ===== -->
+            <StackPanel>
+              <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsChecked, ElementName=NavSettings}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </StackPanel.Style>
+
+              <Border Background="{StaticResource Card}" CornerRadius="12" Padding="32,8">
+                <StackPanel>
+                  <Grid Height="56">
+                    <TextBlock Text="Internal cheat" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextPrimary}" />
+                    <Border Width="18" Height="18" CornerRadius="5" BorderThickness="1" BorderBrush="{StaticResource Hairline}" Background="{StaticResource FillDarker}" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" ToolTip="Enable internal hack modules" MouseLeftButtonDown="ChkEnableCheat_Click">
+                      <Path x:Name="CheckPath1" Visibility="Collapsed" Data="M1,4 L3.5,7 L9,1" Stroke="{StaticResource Accent}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                  </Grid>
+                  <Border Height="1" Background="{StaticResource Hairline}" />
+
+                  <Grid Height="56">
+                    <TextBlock Text="High resolution" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextPrimary}" />
+                    <Border Width="18" Height="18" CornerRadius="5" BorderThickness="1" BorderBrush="{StaticResource Hairline}" Background="{StaticResource FillDarker}" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" ToolTip="Force 2560x1440 display resolution" MouseLeftButtonDown="ChkHighRes_Click">
+                      <Path x:Name="CheckPath2" Visibility="Collapsed" Data="M1,4 L3.5,7 L9,1" Stroke="{StaticResource Accent}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                  </Grid>
+                  <Border Height="1" Background="{StaticResource Hairline}" />
+
+                  <Grid Height="56">
+                    <TextBlock Text="Theme volume" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextPrimary}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <Button x:Name="MuteBtn" Content="&#x1F50A;" Style="{StaticResource ChromeBtn}" FontFamily="Segoe UI Emoji" Foreground="{StaticResource TextSecondaryHi}" ToolTip="Mute" Click="MuteBtn_Click" />
+                      <Slider x:Name="ThemeVolumeSlider" Width="130" Minimum="0" Maximum="1" Value="0.5" VerticalAlignment="Center" Margin="10,0,0,0" ValueChanged="ThemeVolumeSlider_ValueChanged" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Height="1" Background="{StaticResource Hairline}" />
+
+                  <Grid Height="56">
+                    <TextBlock Text="Community" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextPrimary}" />
+                    <Button Content="Join Discord" Style="{StaticResource SecondaryBtn}" Width="150" Height="34" HorizontalAlignment="Right" VerticalAlignment="Center" Click="Discord_Click" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+          </Grid>
+        </Grid>
+      </Grid>
+
+      <!-- ===== LAUNCH OVERLAY (TASK/modal) ===== -->
+      <Grid x:Name="LaunchOverlay" Grid.ColumnSpan="2" Visibility="Collapsed" Opacity="0">
+        <Border Background="#D40A0A0A" />
+        <Rectangle Height="2" VerticalAlignment="Top" IsHitTestVisible="False" Fill="{StaticResource Accent}" Opacity="0.3">
+          <UIElement.RenderTransform>
+            <TranslateTransform x:Name="ScanLineY" />
+          </UIElement.RenderTransform>
+        </Rectangle>
+        <Border HorizontalAlignment="Center" VerticalAlignment="Center" Width="520" Background="#141414" CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource Hairline}" Padding="28">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="12" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="14" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="20" />
+              <RowDefinition Height="150" />
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0">
+              <TextBlock x:Name="LaunchHex" Text="0x0000" DockPanel.Dock="Right" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+              <TextBlock x:Name="LaunchTitle" Text="SECURE LAUNCH SEQUENCE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock x:Name="LaunchStep" Grid.Row="2" Text="INITIALIZING" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+            <Grid Grid.Row="4">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Border x:Name="ProgressTrack" Height="6" CornerRadius="3" Background="{StaticResource FillDark}" ClipToBounds="True">
+                <Border x:Name="LaunchProgressFill" HorizontalAlignment="Left" Width="0" Height="6" CornerRadius="3" Background="{StaticResource Accent}" />
+              </Border>
+              <TextBlock x:Name="LaunchPct" Grid.Column="1" Text="0%" FontFamily="Consolas" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="12,0,0,0" />
+            </Grid>
+            <Border Grid.Row="6" CornerRadius="8" Background="#0C0C0C" BorderBrush="{StaticResource Hairline}" BorderThickness="1" Padding="12,8" ClipToBounds="True">
+              <StackPanel x:Name="LaunchLog" />
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+
+    </Grid>
+  </Border>
+</Window>

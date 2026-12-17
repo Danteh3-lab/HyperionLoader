@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>VikingBypass</AssemblyName>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <RootNamespace></RootNamespace>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);CS0108;CS0114;CS0168;CS0219;CS0414;CS0649;CS1591;CS8509;CS8981</NoWarn>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Page Remove="WMPClone\LoginWindow.xaml" />
+    <Page Remove="WMPClone\MainWindow.xaml" />
+    <Page Remove="WMPClone\ToastNotification.xaml" />
+    <Page Include="WMPClone\LoginWindow.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="loginwindow.xaml" />
+    <Page Include="WMPClone\MainWindow.xaml"  Generator="MSBuild:Compile" SubType="Designer" LogicalName="mainwindow.xaml" />
+    <Page Include="WMPClone\ToastNotification.xaml" Generator="MSBuild:Compile" SubType="Designer" LogicalName="toastnotification.xaml" />
+
+    <Resource Include="icon.ico" LogicalName="icon.ico" />
+    <Resource Include="resources\background.png"    LogicalName="resources/background.png" />
+    <Resource Include="resources\startemufinal.png" LogicalName="resources/startemufinal.png" />
+    <Resource Include="resources\startgame.png"     LogicalName="resources/startgame.png" />
+    <Resource Include="resources\hyperion_bg.png"    LogicalName="resources/hyperion_bg.png" />
+    <Resource Include="resources\rail_grain.png"     LogicalName="resources/rail_grain.png" />
+
+    <!-- Decrypted out of the ConfuserEx resource blob via one controlled run of
+         the sample's own module cctor. Type20.resources holds the native
+         injector / payload byte[]s that AdbRunner pushes to the emulator. -->
+    <EmbeddedResource Include="Type20.resources" LogicalName="Type20.resources" />
+    <EmbeddedResource Include="theme.mp3" LogicalName="WMPClone.Resources.theme.mp3" />
+    <EmbeddedResource Include="video.mp4" LogicalName="WMPClone.Resources.video.mp4" />
+    <EmbeddedResource Include="resset2.bin"
+                      LogicalName="xFtxiaPyZjfdkpTZNkwVYxAwqXa6S0AObkKJMazypqemTn4DD7QRLkU9yKgaVCd0fxibTxfKo5ADCEZq" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="DiscordRPC">
+      <HintPath>..\DiscordRPC.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\Newtonsoft.Json.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
